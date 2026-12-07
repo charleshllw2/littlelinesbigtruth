@@ -30,6 +30,18 @@
 .tee-views figure{margin:0}
 .tee-views img{width:100%;height:auto;display:block}
 .tee-views figcaption{text-align:center;padding-top:.5rem;font-weight:600}
+</style><style>
+#faith-celebration { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid currentColor; }
+#faith-celebration h3 { font-weight: 800; }
+.faith-next-steps { list-style: decimal; padding-left: 1.5rem; }
+.faith-next-steps li + li { margin-top: .75rem; }
+.faith-next-steps .button { margin-top: .5rem; }
+#church-search[hidden] { display: none; }
+#church-search { margin-top: .75rem; }
+#church-search label { display: block; font-weight: 600; }
+#church-location { display: block; width: min(100%, 20rem); padding: .65rem; border: 1px solid currentColor; border-radius: .25rem; }
+.faith-confetti { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 999; }
+.faith-confetti span { position: absolute; top: 45%; left: 50%; width: 7px; height: 12px; border-radius: 2px; }
 </style></head><head><style>
 .design-card{position:relative}
 .design-card>img{width:100%;aspect-ratio:1;object-fit:cover}
@@ -94,11 +106,28 @@
         <textarea id="share-link" rows="5" aria-label="Gospel message and link" readonly hidden></textarea>
       </div>
       <div id="faith-no" hidden>
+        <p><strong>Say this out loud…</strong></p>
         <blockquote>
           <p>“That if thou shalt confess with thy mouth the Lord Jesus, and shalt believe in thine heart that God hath raised him from the dead, thou shalt be saved. For with the heart man believeth unto righteousness; and with the mouth confession is made unto salvation.”</p>
           <footer>Romans 10:9–10 (KJV)</footer>
         </blockquote>
         <p>You can talk to Jesus right where you are. Tell him you believe God raised him from the dead and that you want to follow him as Lord.</p>
+        <button class="button" id="faith-accept" type="button" aria-controls="faith-celebration" aria-expanded="false">I accepted Jesus today</button>
+        <section id="faith-celebration" aria-labelledby="faith-celebration-title" hidden>
+          <h3 id="faith-celebration-title" tabindex="-1">Congratulations on becoming a believer in Christ Jesus!</h3>
+          <p>Here are three simple first steps as you begin following Jesus.</p>
+          <ol class="faith-next-steps">
+            <li><strong>Find a local church.</strong> Visit a church near you this Sunday. Tell someone you’ve decided to follow Jesus and ask how to get connected.<br>
+              <button class="button" id="church-search-toggle" type="button" aria-controls="church-search" aria-expanded="false">Find a church nearby</button>
+              <form id="church-search" hidden>
+                <label for="church-location">City or ZIP code</label>
+                <input id="church-location" type="text" placeholder="Chattanooga, TN or 37402" required>
+                <button class="button" type="submit">Search Google Maps</button>
+              </form></li>
+            <li><strong>Get a Bible.</strong> Pick up a Bible in a translation you find easy to read, or ask your church if they have a copy for you. Start with the Gospel of John.</li>
+            <li><strong>Pray daily.</strong> Talk to God in your own words. Thank him, tell him what’s on your mind, and ask him to help you follow Jesus.</li>
+          </ol>
+        </section>
       </div>
     </div>
   </div>
@@ -149,8 +178,40 @@
   const yesResponse = document.getElementById('faith-yes');
   const noResponse = document.getElementById('faith-no');
   discoverJesus.addEventListener('change', (event) => {
+    if (event.target.name !== 'faith-response') return;
     yesResponse.hidden = event.target.value !== 'yes';
     noResponse.hidden = event.target.value !== 'no';
+  });
+
+  const acceptJesus = document.getElementById('faith-accept');
+  const celebration = document.getElementById('faith-celebration');
+  acceptJesus.addEventListener('click', () => {
+    const firstReveal = celebration.hidden;
+    celebration.hidden = false;
+    acceptJesus.setAttribute('aria-expanded', 'true');
+    document.getElementById('faith-celebration-title').focus();
+    if (!firstReveal || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const confetti = document.createElement('div');
+    confetti.className = 'faith-confetti';
+    confetti.setAttribute('aria-hidden', 'true');
+    document.body.append(confetti);
+    const colors = ['#f3efe7', '#ffcf55', '#e66955', '#4da996', '#8265bd'];
+    for (let index = 0; index < 44; index += 1) {
+      const piece = document.createElement('span');
+      piece.style.backgroundColor = colors[index % colors.length];
+      confetti.append(piece);
+      const angle = (index / 44) * Math.PI * 2;
+      const distance = Math.hypot(window.innerWidth, window.innerHeight) * (0.18 + Math.random() * 0.33);
+      const x = Math.cos(angle) * distance;
+      const y = Math.sin(angle) * distance;
+      piece.animate([
+        { transform: 'translate(0, 0)', opacity: 1 },
+        { transform: 'translate(' + x + 'px, ' + y + 'px) rotate(180deg)', opacity: 1, offset: 0.55 },
+        { transform: 'translate(' + x * 1.25 + 'px, ' + (y + 100) + 'px) rotate(360deg)', opacity: 0 }
+      ], { duration: 950 + Math.random() * 450, easing: 'ease-out' });
+    }
+    setTimeout(() => confetti.remove(), 1500);
   });
 </script><script>
   document.getElementById('share-gospel').addEventListener('click', async () => {
@@ -183,5 +244,29 @@
       link.select();
       feedback.textContent = 'Copy this message to share it.';
     }
+  });
+</script><script>
+  const churchSearchToggle = document.getElementById('church-search-toggle');
+  const churchSearch = document.getElementById('church-search');
+  const churchLocation = document.getElementById('church-location');
+
+  churchSearchToggle.addEventListener('click', () => {
+    churchSearch.hidden = !churchSearch.hidden;
+    churchSearchToggle.setAttribute('aria-expanded', String(!churchSearch.hidden));
+    if (!churchSearch.hidden) churchLocation.focus();
+  });
+  churchLocation.addEventListener('input', () => churchLocation.setCustomValidity(''));
+  churchSearch.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const place = churchLocation.value.trim();
+    if (!place) {
+      churchLocation.setCustomValidity('Enter a city or ZIP code.');
+      churchLocation.reportValidity();
+      return;
+    }
+    const map = new URL('https://www.google.com/maps/search/');
+    map.searchParams.set('api', '1');
+    map.searchParams.set('query', 'churches near ' + place);
+    window.location.assign(map.href);
   });
 </script></body></html>
