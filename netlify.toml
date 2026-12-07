@@ -1,0 +1,14 @@
+[build]
+  publish = "."
+
+[[redirects]]
+  from = "https://littlelinesbigtruth.store/"
+  to = "/shop.html"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "https://www.littlelinesbigtruth.store/"
+  to = "/shop.html"
+  status = 302
+  force = true
