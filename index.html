@@ -89,9 +89,9 @@
     <div aria-live="polite">
       <div id="faith-yes" hidden>
         <p>We're glad you said yes to Jesus! Help spread the gospel by sharing this page with someone who needs to hear that Jesus loves them.</p>
-        <button class="button" id="share-gospel" type="button">Share Discover Jesus</button>
+        <button class="button" id="share-gospel" type="button">Share the Gospel</button>
         <p id="share-feedback" role="status"></p>
-        <input id="share-link" type="url" aria-label="Discover Jesus link" readonly hidden>
+        <textarea id="share-link" rows="5" aria-label="Gospel message and link" readonly hidden></textarea>
       </div>
       <div id="faith-no" hidden>
         <blockquote>
@@ -158,27 +158,30 @@
       ? location.origin + location.pathname
       : 'https://littlelinesbigtruth.com/';
     const url = currentPage + '#discover-jesus';
+    const title = 'Have you accepted Jesus as your Savior?';
+    const text = 'Jesus loves you. He died for our sins and rose again. Through him, we can receive forgiveness and new life.';
+    const message = title + '\n\n' + text + '\n\n' + url;
     const feedback = document.getElementById('share-feedback');
     const link = document.getElementById('share-link');
     feedback.textContent = '';
     link.hidden = true;
     try {
       if (navigator.share) {
-        await navigator.share({ title: 'Discover Jesus', url });
+        await navigator.share({ title, text: title + "\n\n" + text, url });
         return;
       }
     } catch (error) {
       if (error.name === 'AbortError') return;
     }
     try {
-      await navigator.clipboard.writeText(url);
-      feedback.textContent = 'Link copied.';
+      await navigator.clipboard.writeText(message);
+      feedback.textContent = 'Message and link copied.';
     } catch {
-      link.value = url;
+      link.value = message;
       link.hidden = false;
       link.focus();
       link.select();
-      feedback.textContent = 'Copy this link to share it.';
+      feedback.textContent = 'Copy this message to share it.';
     }
   });
 </script></body></html>
