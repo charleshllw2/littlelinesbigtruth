@@ -174,9 +174,25 @@ function createCard(product){
   const add = document.createElement('button');
   add.className = 'button';
   add.type = 'submit';
-  add.textContent = 'Add to bag';
-  form.append(sizeLabel,add);
-  form.addEventListener('submit', event => {event.preventDefault();addItem(product,select.value);});
+  const shopifySizes = Object.freeze({"S":"68573610213624","M":"68573610246392","L":"68573610279160","XL":"68573610311928","2XL":"68573610344696"});
+  const shopifyEnabled = product.id === 'tees-1';
+  add.textContent = shopifyEnabled ? 'Buy' : 'Add to bag';
+  form.append(sizeLabel, add);
+  if (shopifyEnabled) {
+    const note = document.createElement('p');
+    note.className = 'muted';
+    note.textContent = 'Secure checkout by Shopify. Checkout and your receipt will say PrintFlow Studio.';
+    form.append(note);
+  }
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    if (!shopifyEnabled) {
+      addItem(product, select.value);
+      return;
+    }
+    if (!Object.hasOwn(shopifySizes, select.value)) return;
+    window.location.assign('https://theprintflowstudio.myshopify.com/cart/' + shopifySizes[select.value] + ':1');
+  });
   card.append(form);
   return card;
 }
