@@ -85,10 +85,10 @@ const productById = new Map(products.map(product => [product.id, product]));
 const categories = {tees:'Tee', hoodies:'Hoodie', caps:'Cap'};
 const productDetails = [
   ['stick-with-jesus','A stick figure and a vine picture what it means to stay connected to Jesus.',35784321,35787588],
-  ['stick-together','One friend helps another up. A reminder that we were made to show up for each other.',null,null],
-  ['stick-to-the-light','A simple reminder that God’s Word gives us light for the next step.',35787275,null],
+  ['stick-together','One friend helps another up. A reminder that we were made to show up for each other.',37325656,37325648],
+  ['stick-to-the-light','A simple reminder that God’s Word gives us light for the next step.',35787275,37325653],
   ['stick-with-prayer','A simple design about keeping the conversation with God going throughout the day.',35787487,35787663],
-  ['little-lunch-big-miracle','A small lunch becomes enough to feed a crowd. A reminder that Jesus can do much with what we bring Him.',35787345,null]
+  ['little-lunch-big-miracle','A small lunch becomes enough to feed a crowd. A reminder that Jesus can do much with what we bring Him.',35787345,37325652]
 ];
 const detailsFor = product => {
   const row = productDetails[Number(product.id.split('-').at(-1)) - 1];
